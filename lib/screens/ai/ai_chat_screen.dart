@@ -72,7 +72,7 @@ class _AIChatScreenState
         chats.add({
           "role": "ai",
           "text":
-              "AI gagal menjawab",
+              "AI tidak menjawab",
         });
       });
 

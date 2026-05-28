@@ -6,7 +6,7 @@ class AIService {
 
     BaseOptions(
       baseUrl:
-          "http://YOUR_IP:5000",
+          "https://presensi-be-276882742884.us-central1.run.app/",
     ),
   );
 

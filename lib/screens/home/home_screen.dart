@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../course/course_screen.dart';
 import '../history/history_screen.dart';
-import '../converter/converter_screen.dart';
+// import '../converter/converter_screen.dart';
 import '../profile/profile_screen.dart';
 import '../payment/payment_screen.dart';
-import '../sensor/sensor_screen.dart';
+// import '../sensor/sensor_screen.dart';
 import '../game/quiz_game_screen.dart';
 import '../ai/ai_chat_screen.dart';
 
