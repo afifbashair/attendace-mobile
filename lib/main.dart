@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:hive_flutter/hive_flutter.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/notification_service.dart';
 
@@ -8,6 +8,15 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await NotificationService.init();
+  await Hive.initFlutter();
+
+  await Hive.openBox(
+    "feedbacks",
+  );
+  await Hive.openBox(
+  "payments",
+  
+);
 
   runApp(
     const MyApp(),

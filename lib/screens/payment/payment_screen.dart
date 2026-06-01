@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'payment_detail_screen.dart';
+import 'payment_history_screen.dart';
 
 class PaymentScreen
     extends StatefulWidget {
@@ -384,6 +385,32 @@ class _PaymentScreenState
                 ),
               ),
             ),
+
+            ElevatedButton.icon(
+
+              icon: const Icon(
+                Icons.history,
+              ),
+
+              label: const Text(
+                "Riwayat Pembayaran",
+              ),
+
+              onPressed: () {
+
+                Navigator.push(
+
+                  context,
+
+                  MaterialPageRoute(
+
+                    builder:
+                        (_) =>
+                            const PaymentHistoryScreen(),
+                  ),
+                );
+              },
+            )
           ],
         ),
       ),

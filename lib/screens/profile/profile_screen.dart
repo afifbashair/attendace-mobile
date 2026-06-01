@@ -1,20 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../utils/storage_helper.dart';
-
 import '../auth/login_screen.dart';
 
-class ProfileScreen
-    extends StatefulWidget {
+class ProfileScreen extends StatefulWidget {
 
   const ProfileScreen({
     super.key,
   });
 
   @override
-  State<ProfileScreen>
-      createState() =>
-          _ProfileScreenState();
+  State<ProfileScreen> createState() =>
+      _ProfileScreenState();
 }
 
 class _ProfileScreenState
@@ -24,8 +24,11 @@ class _ProfileScreenState
   // STATE
   // =========================
 
-  String selectedTimezone =
-      "WIB";
+  String selectedTimezone = "WIB";
+
+  bool biometricEnabled = false;
+
+  File? profileImage;
 
   // =========================
   // INIT
@@ -36,24 +39,69 @@ class _ProfileScreenState
 
     super.initState();
 
-    loadTimezone();
+    loadProfile();
   }
 
   // =========================
-  // LOAD TIMEZONE
+  // LOAD PROFILE
   // =========================
 
-  Future loadTimezone()
-      async {
+  Future loadProfile() async {
 
     final tz =
         await StorageHelper
             .getTimezone();
 
+    final biometric =
+        await StorageHelper
+            .getBiometricStatus();
+
+    final imagePath =
+        await StorageHelper
+            .getProfileImage();
+
     setState(() {
 
-      selectedTimezone =
-          tz;
+      selectedTimezone = tz;
+
+      biometricEnabled =
+          biometric;
+
+      if (imagePath != null &&
+          imagePath.isNotEmpty) {
+
+        profileImage =
+            File(imagePath);
+      }
+    });
+  }
+
+  // =========================
+  // PICK IMAGE
+  // =========================
+
+  Future pickImage() async {
+
+    final picker =
+        ImagePicker();
+
+    final file =
+        await picker.pickImage(
+      source:
+          ImageSource.gallery,
+    );
+
+    if (file == null) return;
+
+    await StorageHelper
+        .saveProfileImage(
+      file.path,
+    );
+
+    setState(() {
+
+      profileImage =
+          File(file.path);
     });
   }
 
@@ -100,7 +148,7 @@ class _ProfileScreenState
         ),
       ),
 
-      body: Padding(
+      body: SingleChildScrollView(
 
         padding:
             const EdgeInsets.all(
@@ -116,18 +164,60 @@ class _ProfileScreenState
           children: [
 
             // =====================
-            // PROFILE
+            // PROFILE IMAGE
             // =====================
+
+            Center(
+
+              child: GestureDetector(
+
+                onTap: pickImage,
+
+                child: CircleAvatar(
+
+                  radius: 60,
+
+                  backgroundImage:
+
+                      profileImage !=
+                              null
+
+                          ? FileImage(
+                              profileImage!,
+                            )
+
+                          : null,
+
+                  child:
+
+                      profileImage ==
+                              null
+
+                          ? const Icon(
+
+                              Icons.person,
+
+                              size: 60,
+                            )
+
+                          : null,
+                ),
+              ),
+            ),
+
+            const SizedBox(
+              height: 12,
+            ),
 
             const Center(
 
-              child: CircleAvatar(
+              child: Text(
 
-                radius: 50,
+                "Tap foto untuk mengganti",
 
-                child: Icon(
-                  Icons.person,
-                  size: 50,
+                style: TextStyle(
+                  color:
+                      Colors.grey,
                 ),
               ),
             ),
@@ -143,7 +233,7 @@ class _ProfileScreenState
                 "Smart Attendance User",
 
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight:
                       FontWeight.bold,
                 ),
@@ -158,14 +248,19 @@ class _ProfileScreenState
             // TIMEZONE
             // =====================
 
-            DropdownButtonFormField(
+            DropdownButtonFormField<String>(
 
-              value: selectedTimezone,
+              value:
+                  selectedTimezone,
 
               decoration:
                   const InputDecoration(
+
                 labelText:
                     "Timezone",
+
+                border:
+                    OutlineInputBorder(),
               ),
 
               items: [
@@ -190,17 +285,62 @@ class _ProfileScreenState
               onChanged: (value)
                   async {
 
+                if (value == null) {
+                  return;
+                }
+
                 setState(() {
 
                   selectedTimezone =
-                      value!;
+                      value;
                 });
 
                 await StorageHelper
                     .saveTimezone(
-                  value!,
+                  value,
                 );
               },
+            ),
+
+            const SizedBox(
+              height: 20,
+            ),
+
+            // =====================
+            // BIOMETRIC
+            // =====================
+
+            Card(
+
+              child: SwitchListTile(
+
+                title: const Text(
+                  "Login Biometric",
+                ),
+
+                subtitle:
+                    const Text(
+                  "Aktifkan login sidik jari / face unlock",
+                ),
+
+                value:
+                    biometricEnabled,
+
+                onChanged:
+                    (value) async {
+
+                  await StorageHelper
+                      .saveBiometric(
+                    value,
+                  );
+
+                  setState(() {
+
+                    biometricEnabled =
+                        value;
+                  });
+                },
+              ),
             ),
 
             const SizedBox(
@@ -208,7 +348,7 @@ class _ProfileScreenState
             ),
 
             // =====================
-            // LOGOUT BUTTON
+            // LOGOUT
             // =====================
 
             SizedBox(
@@ -219,12 +359,16 @@ class _ProfileScreenState
               height: 50,
 
               child:
-                  ElevatedButton(
+                  ElevatedButton.icon(
+
+                icon: const Icon(
+                  Icons.logout,
+                ),
 
                 onPressed:
                     logout,
 
-                child: const Text(
+                label: const Text(
                   "Logout",
                 ),
               ),

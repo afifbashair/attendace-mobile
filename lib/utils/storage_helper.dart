@@ -128,5 +128,31 @@ static Future<String>
       ) ??
       "WIB";
 }
+static Future saveProfileImage(
+  String path,
+) async {
+
+  final prefs =
+      await SharedPreferences
+          .getInstance();
+
+  await prefs.setString(
+    "profile_image",
+    path,
+  );
+}
+
+static Future<String?>
+    getProfileImage()
+    async {
+
+  final prefs =
+      await SharedPreferences
+          .getInstance();
+
+  return prefs.getString(
+    "profile_image",
+  );
+}
 }
 

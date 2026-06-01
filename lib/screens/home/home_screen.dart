@@ -8,6 +8,7 @@ import '../payment/payment_screen.dart';
 // import '../sensor/sensor_screen.dart';
 import '../game/quiz_game_screen.dart';
 import '../ai/ai_chat_screen.dart';
+import '../tpm/tpm_feedback_screen.dart';
 
 
 class HomeScreen
@@ -37,6 +38,8 @@ class _HomeScreenState
     const PaymentScreen(),
 
     const QuizGameScreen(),
+
+    const TpmFeedbackScreen(),
 
     const ProfileScreen(),
 
@@ -106,6 +109,11 @@ class _HomeScreenState
           //   icon: Icon(Icons.sensors),
           //   label: "Sensor",
           // ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.feedback),
+            label: "TPM",
+          ),
 
           BottomNavigationBarItem(
             icon:
