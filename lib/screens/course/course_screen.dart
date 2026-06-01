@@ -18,8 +18,8 @@ class CourseScreen
           _CourseScreenState();
 }
 
-class _CourseScreenState
-    extends State<CourseScreen> {
+class _CourseScreenState extends State<CourseScreen> {
+  String searchKeyword = "";
 
   List<CourseModel>
       courses = [];
@@ -73,10 +73,22 @@ class _CourseScreenState
     fetchCourses();
   }
 
-  @override
+@override
 Widget build(
   BuildContext context,
 ) {
+
+  final filteredCourses =
+      courses.where((course) {
+
+    return course.name
+        .toLowerCase()
+        .contains(
+          searchKeyword
+              .toLowerCase(),
+        );
+
+  }).toList();
 
   return isLoading
 
@@ -123,13 +135,82 @@ Widget build(
                   ),
                 ),
 
+                // =====================
+                // SEARCH
+                // =====================
+
+                Padding(
+
+                  padding:
+                      const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+
+                  child: TextField(
+
+                    decoration:
+                        InputDecoration(
+
+                      hintText:
+                          "Cari course...",
+
+                      prefixIcon:
+                          const Icon(
+                        Icons.search,
+                      ),
+
+                      border:
+                          OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(
+                          12,
+                        ),
+                      ),
+                    ),
+
+                    onChanged:
+                        (value) {
+
+                      setState(() {
+
+                        searchKeyword =
+                            value;
+                      });
+                    },
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 10,
+                ),
+
+                Padding(
+
+                  padding:
+                      const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+
+                  child: Align(
+
+                    alignment:
+                        Alignment
+                            .centerLeft,
+
+                    child: Text(
+                      "Hasil: ${filteredCourses.length}",
+                    ),
+                  ),
+                ),
+
                 Expanded(
 
                   child:
                       ListView.builder(
 
                     itemCount:
-                        courses.length,
+                        filteredCourses
+                            .length,
 
                     itemBuilder:
                         (
@@ -138,7 +219,7 @@ Widget build(
                         ) {
 
                       final course =
-                          courses[
+                          filteredCourses[
                               index];
 
                       return Card(

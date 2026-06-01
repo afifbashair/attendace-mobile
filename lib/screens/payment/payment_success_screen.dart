@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../home/home_screen.dart';
+import '../../services/notification_service.dart';
 
 class PaymentSuccessScreen
-    extends StatelessWidget {
+    extends StatefulWidget {
 
   final String paymentType;
 
@@ -25,6 +26,34 @@ class PaymentSuccessScreen
 
     required this.paymentMethod,
   });
+
+  @override
+  State<PaymentSuccessScreen>
+      createState() =>
+          _PaymentSuccessScreenState();
+}
+
+class _PaymentSuccessScreenState
+    extends State<PaymentSuccessScreen> {
+
+  @override
+  void initState() {
+
+    super.initState();
+
+    Future.microtask(() async {
+
+      await NotificationService
+          .showNotification(
+
+        title:
+            "Pembayaran Berhasil",
+
+        body:
+            "${widget.paymentType} telah dibayar",
+      );
+    });
+  }
 
   @override
   Widget build(
@@ -92,6 +121,8 @@ class PaymentSuccessScreen
 
               Card(
 
+                elevation: 3,
+
                 child: Padding(
 
                   padding:
@@ -108,7 +139,7 @@ class PaymentSuccessScreen
                     children: [
 
                       Text(
-                        "Jenis: $paymentType",
+                        "Jenis: ${widget.paymentType}",
                       ),
 
                       const SizedBox(
@@ -116,7 +147,7 @@ class PaymentSuccessScreen
                       ),
 
                       Text(
-                        "Total: Rp ${total.toStringAsFixed(0)}",
+                        "Total: ${widget.currency} ${widget.total.toStringAsFixed(2)}",
                       ),
 
                       const SizedBox(
@@ -124,14 +155,14 @@ class PaymentSuccessScreen
                       ),
 
                       Text(
-                        "Metode: $paymentMethod",
+                        "Metode: ${widget.paymentMethod}",
                       ),
 
                       const SizedBox(
                         height: 10,
                       ),
 
-                      Text(
+                      const Text(
                         "Status: LUNAS",
                       ),
                     ],

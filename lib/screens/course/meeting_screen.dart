@@ -10,6 +10,8 @@ import '../../services/attendance_service.dart';
 import '../../utils/timezone_helper.dart';
 import '../../utils/storage_helper.dart';
 
+import '../../services/notification_service.dart';
+
 class MeetingScreen extends StatefulWidget {
 
   final CourseModel course;
@@ -182,6 +184,15 @@ class _MeetingScreenState
 
         longitude:
             position.longitude,
+      );
+      await NotificationService
+          .showNotification(
+
+        title:
+            "Presensi Berhasil",
+
+        body:
+            meeting.title,
       );
 
       if (!mounted) return;

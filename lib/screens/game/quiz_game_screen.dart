@@ -1,24 +1,40 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
 import 'package:sensors_plus/sensors_plus.dart';
 
-class QuizGameScreen
-    extends StatefulWidget {
-
+class QuizGameScreen extends StatefulWidget {
   const QuizGameScreen({
     super.key,
   });
 
   @override
-  State<QuizGameScreen>
-      createState() =>
-          _QuizGameScreenState();
+  State<QuizGameScreen> createState() =>
+      _QuizGameScreenState();
 }
 
 class _QuizGameScreenState
     extends State<QuizGameScreen> {
+
+  // =========================
+  // SENSOR DATA
+  // =========================
+
+  double xAccel = 0;
+  double yAccel = 0;
+  double zAccel = 0;
+
+  double xGyro = 0;
+  double yGyro = 0;
+  double zGyro = 0;
+
+  int bonusPoint = 0;
+
+  StreamSubscription?
+      accelerometerSubscription;
+
+  StreamSubscription?
+      gyroSubscription;
 
   // =========================
   // QUIZ DATA
@@ -77,9 +93,6 @@ class _QuizGameScreenState
 
   String resultText = "";
 
-  StreamSubscription?
-      accelerometerSubscription;
-
   // =========================
   // INIT
   // =========================
@@ -90,10 +103,12 @@ class _QuizGameScreenState
     super.initState();
 
     listenAccelerometer();
+
+    listenGyroscope();
   }
 
   // =========================
-  // SENSOR
+  // ACCELEROMETER
   // =========================
 
   void listenAccelerometer() {
@@ -103,18 +118,52 @@ class _QuizGameScreenState
 
       (event) {
 
+        setState(() {
+
+          xAccel = event.x;
+          yAccel = event.y;
+          zAccel = event.z;
+        });
+
         if (answered) return;
 
-        // MIRING KIRI
+        // Miring kiri = A
         if (event.x > 7) {
 
           answerQuestion("A");
         }
 
-        // MIRING KANAN
+        // Miring kanan = B
         else if (event.x < -7) {
 
           answerQuestion("B");
+        }
+      },
+    );
+  }
+
+  // =========================
+  // GYROSCOPE
+  // =========================
+
+  void listenGyroscope() {
+
+    gyroSubscription =
+        gyroscopeEvents.listen(
+
+      (event) {
+
+        setState(() {
+
+          xGyro = event.x;
+          yGyro = event.y;
+          zGyro = event.z;
+        });
+
+        // Bonus jika HP diputar
+        if (event.y.abs() > 3) {
+
+          bonusPoint++;
         }
       },
     );
@@ -139,11 +188,11 @@ class _QuizGameScreenState
       score++;
 
       resultText =
-          "Jawaban Benar";
+          "✅ Jawaban Benar";
     } else {
 
       resultText =
-          "Jawaban Salah";
+          "❌ Jawaban Salah";
     }
 
     setState(() {});
@@ -170,6 +219,10 @@ class _QuizGameScreenState
 
         } else {
 
+          final totalScore =
+              score +
+              bonusPoint;
+
           showDialog(
 
             context: context,
@@ -182,8 +235,29 @@ class _QuizGameScreenState
                   "Quiz Selesai",
                 ),
 
-                content: Text(
-                  "Score: $score / ${questions.length}",
+                content: Column(
+
+                  mainAxisSize:
+                      MainAxisSize.min,
+
+                  children: [
+
+                    Text(
+                      "Jawaban Benar: $score",
+                    ),
+
+                    Text(
+                      "Bonus Gyroscope: $bonusPoint",
+                    ),
+
+                    const SizedBox(
+                      height: 10,
+                    ),
+
+                    Text(
+                      "Total Score: $totalScore",
+                    ),
+                  ],
                 ),
 
                 actions: [
@@ -224,6 +298,9 @@ class _QuizGameScreenState
     accelerometerSubscription
         ?.cancel();
 
+    gyroSubscription
+        ?.cancel();
+
     super.dispose();
   }
 
@@ -247,7 +324,7 @@ class _QuizGameScreenState
         ),
       ),
 
-      body: Padding(
+      body: SingleChildScrollView(
 
         padding:
             const EdgeInsets.all(
@@ -256,15 +333,7 @@ class _QuizGameScreenState
 
         child: Column(
 
-          mainAxisAlignment:
-              MainAxisAlignment
-                  .center,
-
           children: [
-
-            // =====================
-            // QUESTION
-            // =====================
 
             Text(
 
@@ -282,12 +351,8 @@ class _QuizGameScreenState
             ),
 
             const SizedBox(
-              height: 40,
+              height: 30,
             ),
-
-            // =====================
-            // OPTION A
-            // =====================
 
             Card(
 
@@ -303,13 +368,7 @@ class _QuizGameScreenState
                   children: [
 
                     const Text(
-
                       "Miring Kiri",
-
-                      style: TextStyle(
-                        fontWeight:
-                            FontWeight.bold,
-                      ),
                     ),
 
                     const SizedBox(
@@ -329,10 +388,6 @@ class _QuizGameScreenState
               height: 20,
             ),
 
-            // =====================
-            // OPTION B
-            // =====================
-
             Card(
 
               child: Padding(
@@ -347,13 +402,7 @@ class _QuizGameScreenState
                   children: [
 
                     const Text(
-
                       "Miring Kanan",
-
-                      style: TextStyle(
-                        fontWeight:
-                            FontWeight.bold,
-                      ),
                     ),
 
                     const SizedBox(
@@ -370,12 +419,8 @@ class _QuizGameScreenState
             ),
 
             const SizedBox(
-              height: 40,
+              height: 30,
             ),
-
-            // =====================
-            // RESULT
-            // =====================
 
             Text(
 
@@ -392,6 +437,96 @@ class _QuizGameScreenState
 
             const Text(
               "Gunakan gerakan HP untuk menjawab",
+            ),
+
+            const SizedBox(
+              height: 30,
+            ),
+
+            // =====================
+            // ACCELEROMETER
+            // =====================
+
+            Card(
+
+              child: Padding(
+
+                padding:
+                    const EdgeInsets.all(
+                  16,
+                ),
+
+                child: Column(
+
+                  children: [
+
+                    const Text(
+                      "Accelerometer",
+                    ),
+
+                    Text(
+                      "X: ${xAccel.toStringAsFixed(2)}",
+                    ),
+
+                    Text(
+                      "Y: ${yAccel.toStringAsFixed(2)}",
+                    ),
+
+                    Text(
+                      "Z: ${zAccel.toStringAsFixed(2)}",
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(
+              height: 10,
+            ),
+
+            // =====================
+            // GYROSCOPE
+            // =====================
+
+            Card(
+
+              child: Padding(
+
+                padding:
+                    const EdgeInsets.all(
+                  16,
+                ),
+
+                child: Column(
+
+                  children: [
+
+                    const Text(
+                      "Gyroscope",
+                    ),
+
+                    Text(
+                      "X: ${xGyro.toStringAsFixed(2)}",
+                    ),
+
+                    Text(
+                      "Y: ${yGyro.toStringAsFixed(2)}",
+                    ),
+
+                    Text(
+                      "Z: ${zGyro.toStringAsFixed(2)}",
+                    ),
+
+                    const SizedBox(
+                      height: 10,
+                    ),
+
+                    Text(
+                      "Bonus Point: $bonusPoint",
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
