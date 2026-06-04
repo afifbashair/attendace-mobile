@@ -1,175 +1,198 @@
-import 'dart:io';
+  import 'package:image_picker/image_picker.dart';
+  import 'dart:io';
+  import 'package:flutter/material.dart';
+  import '../../models/profile_model.dart';
+  import '../../services/profile_service.dart';
+  import '../../utils/storage_helper.dart';
 
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+  import '../auth/login_screen.dart';
+  import 'edit_profile_screen.dart';
 
-import '../../utils/storage_helper.dart';
-import '../auth/login_screen.dart';
+  class ProfileScreen extends StatefulWidget {
 
-class ProfileScreen extends StatefulWidget {
+    const ProfileScreen({
+      super.key,
+    });
 
-  const ProfileScreen({
-    super.key,
-  });
-
-  @override
-  State<ProfileScreen> createState() =>
-      _ProfileScreenState();
-}
-
-class _ProfileScreenState
-    extends State<ProfileScreen> {
-
-  // =========================
-  // STATE
-  // =========================
-
-  String selectedTimezone = "WIB";
-
-  bool biometricEnabled = false;
-
-  File? profileImage;
-
-  // =========================
-  // INIT
-  // =========================
-
-  @override
-  void initState() {
-
-    super.initState();
-
-    loadProfile();
+    @override
+    State<ProfileScreen> createState() =>
+        _ProfileScreenState();
   }
 
-  // =========================
-  // LOAD PROFILE
-  // =========================
+  class _ProfileScreenState
+      extends State<ProfileScreen> {
 
-  Future loadProfile() async {
+    String selectedTimezone = "WIB";
 
-    final tz =
-        await StorageHelper
-            .getTimezone();
+    bool biometricEnabled = false;
 
-    final biometric =
-        await StorageHelper
-            .getBiometricStatus();
+    File? localProfileImage;
 
-    final imagePath =
-        await StorageHelper
-            .getProfileImage();
+    ProfileModel? profile;
 
-    setState(() {
+    bool isLoading = true;
 
-      selectedTimezone = tz;
+    @override
+    void initState() {
 
-      biometricEnabled =
-          biometric;
+      super.initState();
 
-      if (imagePath != null &&
+      loadProfile();
+    }
+
+    Future pickImage() async {
+
+      final picker =
+          ImagePicker();
+
+      final file =
+          await picker.pickImage(
+        source:
+            ImageSource.gallery,
+      );
+
+      if (file == null) return;
+
+      await StorageHelper
+          .saveProfileImage(
+        file.path,
+      );
+
+      setState(() {
+
+        localProfileImage =
+            File(file.path);
+      });
+    }
+
+    // =========================
+    // LOAD PROFILE
+    // =========================
+
+    Future loadProfile() async {
+
+      try {
+        final imagePath =
+            await StorageHelper
+                .getProfileImage();
+        if (imagePath != null &&
           imagePath.isNotEmpty) {
 
-        profileImage =
+        localProfileImage =
             File(imagePath);
       }
-    });
-  }
 
-  // =========================
-  // PICK IMAGE
-  // =========================
+        final data =
+            await ProfileService()
+                .getProfile();
 
-  Future pickImage() async {
+        final tz =
+            await StorageHelper
+                .getTimezone();
 
-    final picker =
-        ImagePicker();
+        final biometric =
+            await StorageHelper
+                .getBiometricStatus();
 
-    final file =
-        await picker.pickImage(
-      source:
-          ImageSource.gallery,
-    );
+        setState(() {
 
-    if (file == null) return;
+          profile = data;
 
-    await StorageHelper
-        .saveProfileImage(
-      file.path,
-    );
+          selectedTimezone =
+              tz;
 
-    setState(() {
+          biometricEnabled =
+              biometric;
 
-      profileImage =
-          File(file.path);
-    });
-  }
+          isLoading = false;
+        });
 
-  // =========================
-  // LOGOUT
-  // =========================
+      } catch (e) {
 
-  Future logout() async {
+        setState(() {
 
-    await StorageHelper
-        .logout();
+          isLoading = false;
+        });
 
-    if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(
 
-    Navigator.pushAndRemoveUntil(
+          SnackBar(
+            content: Text(
+              e.toString(),
+            ),
+          ),
+        );
+      }
+    }
 
-      context,
+    // =========================
+    // LOGOUT
+    // =========================
 
-      MaterialPageRoute(
+    Future logout() async {
 
-        builder:
-            (_) =>
-                const LoginScreen(),
-      ),
+      await StorageHelper
+          .logout();
 
-      (route) => false,
-    );
-  }
+      if (!mounted) return;
 
-  // =========================
-  // UI
-  // =========================
+      Navigator.pushAndRemoveUntil(
 
-  @override
-  Widget build(
-    BuildContext context,
-  ) {
+        context,
 
-    return Scaffold(
+        MaterialPageRoute(
 
-      appBar: AppBar(
-        title: const Text(
-          "Profile",
-        ),
-      ),
-
-      body: SingleChildScrollView(
-
-        padding:
-            const EdgeInsets.all(
-          20,
+          builder:
+              (_) =>
+                  const LoginScreen(),
         ),
 
-        child: Column(
+        (route) => false,
+      );
+    }
 
-          crossAxisAlignment:
-              CrossAxisAlignment
-                  .start,
+    @override
+    Widget build(
+      BuildContext context,
+    ) {
 
-          children: [
+      if (isLoading) {
 
-            // =====================
-            // PROFILE IMAGE
-            // =====================
+        return const Scaffold(
 
-            Center(
+          body: Center(
+            child:
+                CircularProgressIndicator(),
+          ),
+        );
+      }
 
-              child: GestureDetector(
+      return Scaffold(
+
+        appBar: AppBar(
+          title: const Text(
+            "Profile",
+          ),
+        ),
+
+        body: SingleChildScrollView(
+
+          padding:
+              const EdgeInsets.all(
+            20,
+          ),
+
+          child: Column(
+
+            children: [
+
+              // =====================
+              // AVATAR
+              // =====================
+
+              GestureDetector(
 
                 onTap: pickImage,
 
@@ -179,203 +202,322 @@ class _ProfileScreenState
 
                   backgroundImage:
 
-                      profileImage !=
-                              null
+                      localProfileImage != null
 
                           ? FileImage(
-                              profileImage!,
+                              localProfileImage!,
                             )
 
-                          : null,
+                          : profile != null &&
+                                  profile!
+                                      .avatar
+                                      .isNotEmpty
+
+                              ? NetworkImage(
+                                  profile!.avatar,
+                                )
+
+                              : null,
 
                   child:
 
-                      profileImage ==
-                              null
+                      localProfileImage == null &&
+                              (profile == null ||
+                                  profile!
+                                      .avatar
+                                      .isEmpty)
 
                           ? const Icon(
-
                               Icons.person,
-
                               size: 60,
                             )
 
                           : null,
                 ),
               ),
-            ),
 
-            const SizedBox(
-              height: 12,
-            ),
+              const SizedBox(
+                height: 8,
+              ),
 
-            const Center(
-
-              child: Text(
-
+              const Text(
                 "Tap foto untuk mengganti",
-
                 style: TextStyle(
-                  color:
-                      Colors.grey,
+                  color: Colors.grey,
                 ),
               ),
-            ),
 
-            const SizedBox(
-              height: 20,
-            ),
+              const SizedBox(
+                height: 16,
+              ),
 
-            const Center(
+              Text(
 
-              child: Text(
+                profile?.fullName ??
+                    "User",
 
-                "Smart Attendance User",
+                style: const TextStyle(
 
-                style: TextStyle(
                   fontSize: 22,
+
                   fontWeight:
                       FontWeight.bold,
                 ),
               ),
-            ),
 
-            const SizedBox(
-              height: 40,
-            ),
-
-            // =====================
-            // TIMEZONE
-            // =====================
-
-            DropdownButtonFormField<String>(
-
-              value:
-                  selectedTimezone,
-
-              decoration:
-                  const InputDecoration(
-
-                labelText:
-                    "Timezone",
-
-                border:
-                    OutlineInputBorder(),
+              const SizedBox(
+                height: 15,
               ),
 
-              items: [
+              Text(
 
-                "WIB",
+                profile?.email ?? "",
 
-                "WITA",
-
-                "WIT",
-
-                "London",
-              ].map((e) {
-
-                return DropdownMenuItem(
-
-                  value: e,
-
-                  child: Text(e),
-                );
-              }).toList(),
-
-              onChanged: (value)
-                  async {
-
-                if (value == null) {
-                  return;
-                }
-
-                setState(() {
-
-                  selectedTimezone =
-                      value;
-                });
-
-                await StorageHelper
-                    .saveTimezone(
-                  value,
-                );
-              },
-            ),
-
-            const SizedBox(
-              height: 20,
-            ),
-
-            // =====================
-            // BIOMETRIC
-            // =====================
-
-            Card(
-
-              child: SwitchListTile(
-
-                title: const Text(
-                  "Login Biometric",
+                style: const TextStyle(
+                  color: Colors.grey,
                 ),
+              ),
 
-                subtitle:
-                    const Text(
-                  "Aktifkan login sidik jari / face unlock",
+              const SizedBox(
+                height: 30,
+              ),
+
+              // =====================
+              // PROFILE INFO
+              // =====================
+
+              Card(
+
+                child: ListTile(
+
+                  leading:
+                      const Icon(
+                    Icons.phone,
+                  ),
+
+                  title: const Text(
+                    "Phone",
+                  ),
+
+                  subtitle: Text(
+                    profile?.phone ??
+                        "-",
+                  ),
                 ),
+              ),
+
+              Card(
+
+                child: ListTile(
+
+                  leading:
+                      const Icon(
+                    Icons.location_on,
+                  ),
+
+                  title: const Text(
+                    "Address",
+                  ),
+
+                  subtitle: Text(
+                    profile?.address ??
+                        "-",
+                  ),
+                ),
+              ),
+
+              Card(
+
+                child: ListTile(
+
+                  leading:
+                      const Icon(
+                    Icons.info,
+                  ),
+
+                  title: const Text(
+                    "Bio",
+                  ),
+
+                  subtitle: Text(
+                    profile?.bio ??
+                        "-",
+                  ),
+                ),
+              ),
+
+              SizedBox(
+
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+
+                  icon: const Icon(
+                    Icons.edit,
+                  ),
+
+                  label: const Text(
+                    "Edit Profile",
+                  ),
+
+                  onPressed: () async {
+
+                    await Navigator.push(
+
+                      context,
+
+                      MaterialPageRoute(
+
+                        builder:
+                            (_) =>
+                                EditProfileScreen(
+                          profile:
+                              profile!,
+                        ),
+                      ),
+                    );
+
+                    loadProfile();
+                  },
+                ),
+              ),
+
+              const SizedBox(
+                height: 20,
+              ),
+
+              // =====================
+              // TIMEZONE
+              // =====================
+
+              DropdownButtonFormField<String>(
 
                 value:
-                    biometricEnabled,
+                    selectedTimezone,
 
-                onChanged:
-                    (value) async {
+                decoration:
+                    const InputDecoration(
 
-                  await StorageHelper
-                      .saveBiometric(
-                    value,
+                  labelText:
+                      "Timezone",
+
+                  border:
+                      OutlineInputBorder(),
+                ),
+
+                items: [
+
+                  "WIB",
+
+                  "WITA",
+
+                  "WIT",
+
+                  "London",
+                ].map((e) {
+
+                  return DropdownMenuItem(
+
+                    value: e,
+
+                    child: Text(e),
                   );
+                }).toList(),
+
+                onChanged: (value)
+                    async {
+
+                  if (value == null) {
+                    return;
+                  }
 
                   setState(() {
 
-                    biometricEnabled =
+                    selectedTimezone =
                         value;
                   });
+
+                  await StorageHelper
+                      .saveTimezone(
+                    value,
+                  );
                 },
               ),
-            ),
 
-            const SizedBox(
-              height: 40,
-            ),
+              const SizedBox(
+                height: 20,
+              ),
 
-            // =====================
-            // LOGOUT
-            // =====================
+              // =====================
+              // BIOMETRIC
+              // =====================
 
-            SizedBox(
+              Card(
 
-              width:
-                  double.infinity,
+                child: SwitchListTile(
 
-              height: 50,
+                  title: const Text(
+                    "Login Biometric",
+                  ),
 
-              child:
-                  ElevatedButton.icon(
+                  subtitle:
+                      const Text(
+                    "Aktifkan sidik jari / face unlock",
+                  ),
 
-                icon: const Icon(
-                  Icons.logout,
-                ),
+                  value:
+                      biometricEnabled,
 
-                onPressed:
-                    logout,
+                  onChanged:
+                      (value) async {
 
-                label: const Text(
-                  "Logout",
+                    await StorageHelper
+                        .saveBiometric(
+                      value,
+                    );
+
+                    setState(() {
+
+                      biometricEnabled =
+                          value;
+                    });
+                  },
                 ),
               ),
-            ),
-          ],
+
+              const SizedBox(
+                height: 30,
+              ),
+
+              // =====================
+              // LOGOUT
+              // =====================
+
+              SizedBox(
+
+                width:
+                    double.infinity,
+
+                height: 50,
+
+                child:
+                    ElevatedButton.icon(
+
+                  icon: const Icon(
+                    Icons.logout,
+                  ),
+
+                  onPressed:
+                      logout,
+
+                  label: const Text(
+                    "Logout",
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
-}
