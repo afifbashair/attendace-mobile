@@ -109,29 +109,100 @@ Widget build(
 
               children: [
 
-                const Padding(
+                Container(
 
-                  padding:
-                      EdgeInsets.all(
-                    16,
+                  width: double.infinity,
+
+                  padding: const EdgeInsets.all(20),
+
+                  decoration: BoxDecoration(
+
+                    color:
+                        Theme.of(context)
+                            .primaryColor,
+
+                    borderRadius:
+                        const BorderRadius.only(
+
+                      bottomLeft:
+                          Radius.circular(24),
+
+                      bottomRight:
+                          Radius.circular(24),
+                    ),
                   ),
 
-                  child: Align(
+                  child: Column(
 
-                    alignment:
-                        Alignment
-                            .centerLeft,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
 
-                    child: Text(
+                    children: [
 
-                      "Daftar Course",
+                      const Text(
 
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight:
-                            FontWeight.bold,
+                        "Smart Attendance",
+
+                        style: TextStyle(
+
+                          color: Colors.white,
+
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
+
+                      const SizedBox(
+                        height: 8,
+                      ),
+
+                      const Text(
+
+                        "Daftar Mata Kuliah",
+
+                        style: TextStyle(
+
+                          color: Colors.white,
+
+                          fontSize: 28,
+
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 10,
+                      ),
+
+                      Container(
+
+                        padding:
+                            const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+
+                        decoration: BoxDecoration(
+
+                          color:
+                              Colors.white24,
+
+                          borderRadius:
+                              BorderRadius.circular(
+                            20,
+                          ),
+                        ),
+
+                        child: Text(
+
+                          "${filteredCourses.length} Course",
+
+                          style: const TextStyle(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
@@ -141,35 +212,13 @@ Widget build(
 
                 Padding(
 
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 16,
+                  padding: const EdgeInsets.all(
+                    16,
                   ),
 
                   child: TextField(
 
-                    decoration:
-                        InputDecoration(
-
-                      hintText:
-                          "Cari course...",
-
-                      prefixIcon:
-                          const Icon(
-                        Icons.search,
-                      ),
-
-                      border:
-                          OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(
-                          12,
-                        ),
-                      ),
-                    ),
-
-                    onChanged:
-                        (value) {
+                    onChanged: (value) {
 
                       setState(() {
 
@@ -177,6 +226,40 @@ Widget build(
                             value;
                       });
                     },
+
+                    decoration:
+                        InputDecoration(
+
+                      hintText:
+                          "Cari mata kuliah...",
+
+                      filled: true,
+
+                      fillColor:
+                          Colors.grey.shade100,
+
+                      prefixIcon:
+                          const Icon(
+                        Icons.search,
+                      ),
+
+                      suffixIcon:
+                          const Icon(
+                        Icons.filter_list,
+                      ),
+
+                      border:
+                          OutlineInputBorder(
+
+                        borderRadius:
+                            BorderRadius.circular(
+                          16,
+                        ),
+
+                        borderSide:
+                            BorderSide.none,
+                      ),
+                    ),
                   ),
                 ),
 
@@ -206,6 +289,7 @@ Widget build(
                 Expanded(
 
                   child:
+                  
                       ListView.builder(
 
                     itemCount:
@@ -234,47 +318,146 @@ Widget build(
                         ),
 
                         child:
-                            ListTile(
+                            Card(
 
-                          leading:
-                              const Icon(
-                            Icons.school,
-                          ),
+                              elevation: 4,
 
-                          title: Text(
-                            course.name,
-                          ),
+                              margin:
+                                  const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
 
-                          subtitle:
-                              Text(
-                            course
-                                    .description ??
-                                "",
-                          ),
+                              shape:
+                                  RoundedRectangleBorder(
 
-                          trailing:
-                              const Icon(
-                            Icons.arrow_forward_ios,
-                          ),
-
-                          onTap: () {
-
-                            Navigator.push(
-
-                              context,
-
-                              MaterialPageRoute(
-
-                                builder:
-                                    (_) =>
-                                        MeetingScreen(
-                                  course:
-                                      course,
+                                borderRadius:
+                                    BorderRadius.circular(
+                                  20,
                                 ),
                               ),
-                            );
-                          },
-                        ),
+
+                              child: InkWell(
+
+                                borderRadius:
+                                    BorderRadius.circular(
+                                  20,
+                                ),
+
+                                onTap: () {
+
+                                  Navigator.push(
+
+                                    context,
+
+                                    MaterialPageRoute(
+
+                                      builder:
+                                          (_) =>
+                                              MeetingScreen(
+                                        course: course,
+                                      ),
+                                    ),
+                                  );
+                                },
+
+                                child: Padding(
+
+                                  padding:
+                                      const EdgeInsets.all(
+                                    16,
+                                  ),
+
+                                  child: Row(
+
+                                    children: [
+
+                                      Container(
+
+                                        width: 60,
+                                        height: 60,
+
+                                        decoration:
+                                            BoxDecoration(
+
+                                          color:
+                                              Colors.blue.shade100,
+
+                                          borderRadius:
+                                              BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+
+                                        child: const Icon(
+
+                                          Icons.menu_book,
+
+                                          size: 30,
+                                        ),
+                                      ),
+
+                                      const SizedBox(
+                                        width: 16,
+                                      ),
+
+                                      Expanded(
+
+                                        child: Column(
+
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment
+                                                  .start,
+
+                                          children: [
+
+                                            Text(
+
+                                              course.name,
+
+                                              style:
+                                                  const TextStyle(
+
+                                                fontSize: 18,
+
+                                                fontWeight:
+                                                    FontWeight.bold,
+                                              ),
+                                            ),
+
+                                            const SizedBox(
+                                              height: 6,
+                                            ),
+
+                                            Text(
+
+                                              course.description ??
+                                                  "-",
+
+                                              maxLines: 2,
+
+                                              overflow:
+                                                  TextOverflow
+                                                      .ellipsis,
+
+                                              style:
+                                                  const TextStyle(
+                                                color:
+                                                    Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+
+                                      const Icon(
+                                        Icons.arrow_forward_ios,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
                       );
                     },
                   ),

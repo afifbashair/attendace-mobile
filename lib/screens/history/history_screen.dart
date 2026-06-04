@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../models/attendance_model.dart';
-
 import '../../services/history_service.dart';
 
-class HistoryScreen
-    extends StatefulWidget {
-
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
     super.key,
   });
 
   @override
-  State<HistoryScreen>
-      createState() =>
-          _HistoryScreenState();
+  State<HistoryScreen> createState() =>
+      _HistoryScreenState();
 }
 
 class _HistoryScreenState
@@ -35,7 +31,7 @@ class _HistoryScreenState
   // FETCH HISTORY
   // =========================
 
-  Future fetchHistory()
+  Future<void> fetchHistory()
       async {
 
     try {
@@ -43,6 +39,8 @@ class _HistoryScreenState
       final data =
           await HistoryService()
               .getHistory();
+
+      if (!mounted) return;
 
       setState(() {
 
@@ -54,6 +52,8 @@ class _HistoryScreenState
       });
 
     } catch (e) {
+
+      if (!mounted) return;
 
       setState(() {
         isLoading = false;
@@ -86,7 +86,6 @@ class _HistoryScreenState
 
         return item.meetingName
                 .toLowerCase()
-
                 .contains(
                   keyword
                       .toLowerCase(),
@@ -94,7 +93,6 @@ class _HistoryScreenState
 
             item.courseName
                 .toLowerCase()
-
                 .contains(
                   keyword
                       .toLowerCase(),
@@ -122,83 +120,228 @@ class _HistoryScreenState
     BuildContext context,
   ) {
 
-    return Scaffold(
+    return Column(
 
-      appBar: AppBar(
-        title: const Text(
-          "Riwayat Presensi",
-        ),
-      ),
+      children: [
 
-      body: Column(
+        // =====================
+        // HEADER
+        // =====================
 
-        children: [
+        Container(
 
-          // =====================
-          // SEARCH
-          // =====================
+          width: double.infinity,
 
-          Padding(
+          padding:
+              const EdgeInsets.all(
+            20,
+          ),
 
-            padding:
-                const EdgeInsets.all(
-              16,
-            ),
+          decoration:
+              BoxDecoration(
 
-            child: TextField(
+            color:
+                Theme.of(context)
+                    .primaryColor,
 
-              controller:
-                  searchController,
+            borderRadius:
+                const BorderRadius.only(
 
-              onChanged:
-                  searchHistory,
+              bottomLeft:
+                  Radius.circular(
+                24,
+              ),
 
-              decoration:
-                  InputDecoration(
-
-                hintText:
-                    "Cari history...",
-
-                prefixIcon:
-                    const Icon(
-                  Icons.search,
-                ),
-
-                border:
-                    OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(
-                    12,
-                  ),
-                ),
+              bottomRight:
+                  Radius.circular(
+                24,
               ),
             ),
           ),
 
-          // =====================
-          // LIST
-          // =====================
+          child: Column(
 
-          Expanded(
+            crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
 
-            child:
-                isLoading
+            children: [
 
-                    ? const Center(
-                        child:
-                            CircularProgressIndicator(),
-                      )
+              const Text(
 
-                    : filteredHistories
-                            .isEmpty
+                "Smart Attendance",
 
-                        ? const Center(
-                            child: Text(
-                              "Belum ada history",
-                            ),
-                          )
+                style: TextStyle(
 
-                        : ListView.builder(
+                  color:
+                      Colors.white,
+
+                  fontSize: 16,
+                ),
+              ),
+
+              const SizedBox(
+                height: 8,
+              ),
+
+              const Text(
+
+                "Riwayat Presensi",
+
+                style: TextStyle(
+
+                  color:
+                      Colors.white,
+
+                  fontSize: 28,
+
+                  fontWeight:
+                      FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(
+                height: 10,
+              ),
+
+              Container(
+
+                padding:
+                    const EdgeInsets.symmetric(
+
+                  horizontal:
+                      12,
+
+                  vertical:
+                      6,
+                ),
+
+                decoration:
+                    BoxDecoration(
+
+                  color:
+                      Colors.white24,
+
+                  borderRadius:
+                      BorderRadius.circular(
+                    20,
+                  ),
+                ),
+
+                child: Text(
+
+                  "${filteredHistories.length} History",
+
+                  style:
+                      const TextStyle(
+
+                    color:
+                        Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // =====================
+        // SEARCH
+        // =====================
+
+        Padding(
+
+          padding:
+              const EdgeInsets.all(
+            16,
+          ),
+
+          child: TextField(
+
+            controller:
+                searchController,
+
+            onChanged:
+                searchHistory,
+
+            decoration:
+                InputDecoration(
+
+              hintText:
+                  "Cari history...",
+
+              filled: true,
+
+              fillColor:
+                  Colors.grey.shade100,
+
+              prefixIcon:
+                  const Icon(
+                Icons.search,
+              ),
+
+              border:
+                  OutlineInputBorder(
+
+                borderRadius:
+                    BorderRadius.circular(
+                  16,
+                ),
+
+                borderSide:
+                    BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+
+        Padding(
+
+          padding:
+              const EdgeInsets.symmetric(
+            horizontal: 16,
+          ),
+
+          child: Align(
+
+            alignment:
+                Alignment.centerLeft,
+
+            child: Text(
+              "Hasil: ${filteredHistories.length}",
+            ),
+          ),
+        ),
+
+        const SizedBox(
+          height: 10,
+        ),
+
+        Expanded(
+
+          child:
+              isLoading
+
+                  ? const Center(
+                      child:
+                          CircularProgressIndicator(),
+                    )
+
+                  : filteredHistories
+                          .isEmpty
+
+                      ? const Center(
+                          child: Text(
+                            "Belum ada history",
+                          ),
+                        )
+
+                      : RefreshIndicator(
+
+                          onRefresh:
+                              fetchHistory,
+
+                          child:
+                              ListView.builder(
 
                             itemCount:
                                 filteredHistories
@@ -226,8 +369,12 @@ class _HistoryScreenState
 
                               return Card(
 
+                                elevation:
+                                    4,
+
                                 margin:
                                     const EdgeInsets.symmetric(
+
                                   horizontal:
                                       16,
 
@@ -235,43 +382,127 @@ class _HistoryScreenState
                                       8,
                                 ),
 
+                                shape:
+                                    RoundedRectangleBorder(
+
+                                  borderRadius:
+                                      BorderRadius.circular(
+                                    20,
+                                  ),
+                                ),
+
                                 child:
-                                    ListTile(
+                                    Padding(
 
-                                  leading:
-                                      const Icon(
-                                    Icons.check_circle,
+                                  padding:
+                                      const EdgeInsets.all(
+                                    16,
                                   ),
 
-                                  title:
-                                      Text(
-                                    item
-                                        .meetingName,
-                                  ),
-
-                                  subtitle:
-                                      Column(
-
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment
-                                            .start,
+                                  child:
+                                      Row(
 
                                     children: [
 
-                                      Text(
-                                        item
-                                            .courseName,
+                                      Container(
+
+                                        width:
+                                            60,
+
+                                        height:
+                                            60,
+
+                                        decoration:
+                                            BoxDecoration(
+
+                                          color:
+                                              Colors.green
+                                                  .shade100,
+
+                                          borderRadius:
+                                              BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+
+                                        child:
+                                            const Icon(
+
+                                          Icons
+                                              .check_circle,
+
+                                          size:
+                                              30,
+                                        ),
                                       ),
 
-                                      Text(
+                                      const SizedBox(
+                                        width:
+                                            16,
+                                      ),
 
-                                        checkIn !=
-                                                null
+                                      Expanded(
 
-                                            ? "${checkIn.day}/${checkIn.month}/${checkIn.year} "
-                                              "${checkIn.hour}:${checkIn.minute}"
+                                        child:
+                                            Column(
 
-                                            : "-",
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment
+                                                  .start,
+
+                                          children: [
+
+                                            Text(
+
+                                              item
+                                                  .meetingName,
+
+                                              style:
+                                                  const TextStyle(
+
+                                                fontSize:
+                                                    18,
+
+                                                fontWeight:
+                                                    FontWeight.bold,
+                                              ),
+                                            ),
+
+                                            const SizedBox(
+                                              height:
+                                                  6,
+                                            ),
+
+                                            Text(
+
+                                              item
+                                                  .courseName,
+
+                                              style:
+                                                  const TextStyle(
+
+                                                color:
+                                                    Colors.grey,
+                                              ),
+                                            ),
+
+                                            const SizedBox(
+                                              height:
+                                                  8,
+                                            ),
+
+                                            Text(
+
+                                              checkIn !=
+                                                      null
+
+                                                  ? "${checkIn.day}/${checkIn.month}/${checkIn.year} "
+                                                    "${checkIn.hour.toString().padLeft(2, '0')}:${checkIn.minute.toString().padLeft(2, '0')}"
+
+                                                  : "-",
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -279,9 +510,9 @@ class _HistoryScreenState
                               );
                             },
                           ),
-          ),
-        ],
-      ),
+                        ),
+        ),
+      ],
     );
   }
 }

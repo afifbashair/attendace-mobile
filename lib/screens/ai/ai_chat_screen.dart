@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../services/ai_service.dart';
 
-class AIChatScreen
-    extends StatefulWidget {
-
+class AIChatScreen extends StatefulWidget {
   const AIChatScreen({
     super.key,
   });
 
   @override
-  State<AIChatScreen>
-      createState() =>
-          _AIChatScreenState();
+  State<AIChatScreen> createState() =>
+      _AIChatScreenState();
 }
 
 class _AIChatScreenState
@@ -20,6 +17,9 @@ class _AIChatScreenState
 
   final controller =
       TextEditingController();
+
+  final scrollController =
+      ScrollController();
 
   final List<Map<String, String>>
       chats = [];
@@ -30,19 +30,21 @@ class _AIChatScreenState
   // SEND CHAT
   // =========================
 
-  Future sendChat()
-      async {
+  Future sendChat() async {
 
-    if (controller.text.isEmpty)
+    if (controller.text.trim().isEmpty) {
       return;
+    }
 
     final message =
-        controller.text;
+        controller.text.trim();
 
     setState(() {
 
       chats.add({
+
         "role": "user",
+
         "text": message,
       });
 
@@ -50,6 +52,8 @@ class _AIChatScreenState
     });
 
     controller.clear();
+
+    scrollToBottom();
 
     try {
 
@@ -60,7 +64,9 @@ class _AIChatScreenState
       setState(() {
 
         chats.add({
+
           "role": "ai",
+
           "text": reply,
         });
       });
@@ -70,9 +76,11 @@ class _AIChatScreenState
       setState(() {
 
         chats.add({
+
           "role": "ai",
+
           "text":
-              "AI tidak menjawab",
+              "Maaf, AI tidak dapat menjawab saat ini.",
         });
       });
 
@@ -81,164 +89,436 @@ class _AIChatScreenState
       setState(() {
         isLoading = false;
       });
+
+      scrollToBottom();
     }
   }
 
-  // =========================
-  // UI
-  // =========================
+  void scrollToBottom() {
+
+    Future.delayed(
+      const Duration(milliseconds: 300),
+      () {
+
+        if (!scrollController.hasClients) {
+          return;
+        }
+
+        scrollController.animateTo(
+
+          scrollController.position.maxScrollExtent,
+
+          duration:
+              const Duration(milliseconds: 300),
+
+          curve: Curves.easeOut,
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+
+    controller.dispose();
+
+    scrollController.dispose();
+
+    super.dispose();
+  }
 
   @override
   Widget build(
     BuildContext context,
   ) {
 
+    final primaryColor =
+        Theme.of(context).primaryColor;
+
     return Scaffold(
 
-      appBar: AppBar(
-        title: const Text(
-          "AI Assistant",
-        ),
-      ),
+      body: SafeArea(
 
-      body: Column(
+        child: Column(
 
-        children: [
+          children: [
 
-          // =====================
-          // CHAT LIST
-          // =====================
+            // =====================
+            // HEADER
+            // =====================
 
-          Expanded(
+            Container(
 
-            child: ListView.builder(
+              width: double.infinity,
 
-              itemCount:
-                  chats.length,
+              padding:
+                  const EdgeInsets.all(24),
 
-              itemBuilder:
-                  (
-                    context,
-                    index,
-                  ) {
+              decoration: BoxDecoration(
 
-                final chat =
-                    chats[index];
+                color: primaryColor,
 
-                final isUser =
-                    chat["role"] ==
-                        "user";
+                borderRadius:
+                    const BorderRadius.only(
 
-                return Align(
+                  bottomLeft:
+                      Radius.circular(30),
 
-                  alignment:
+                  bottomRight:
+                      Radius.circular(30),
+                ),
+              ),
 
-                      isUser
+              child: const Column(
 
-                          ? Alignment
-                              .centerRight
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
 
-                          : Alignment
-                              .centerLeft,
+                children: [
 
-                  child: Container(
+                  Row(
 
-                    margin:
-                        const EdgeInsets.all(
-                      8,
+                    children: [
+
+                      Icon(
+                        Icons.smart_toy,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+
+                      SizedBox(width: 12),
+
+                      Text(
+
+                        "AI Assistant",
+
+                        style: TextStyle(
+
+                          color: Colors.white,
+
+                          fontSize: 24,
+
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 8),
+
+                  Text(
+
+                    "Tanyakan apa saja kepada AI",
+
+                    style: TextStyle(
+                      color: Colors.white70,
                     ),
+                  ),
+                ],
+              ),
+            ),
 
-                    padding:
-                        const EdgeInsets.all(
-                      12,
-                    ),
+            // =====================
+            // EMPTY STATE
+            // =====================
 
-                    decoration:
-                        BoxDecoration(
+            if (chats.isEmpty)
 
-                      color:
+              Expanded(
+
+                child: Center(
+
+                  child: Column(
+
+                    mainAxisAlignment:
+                        MainAxisAlignment.center,
+
+                    children: const [
+
+                      Icon(
+                        Icons.smart_toy_outlined,
+                        size: 80,
+                        color: Colors.grey,
+                      ),
+
+                      SizedBox(height: 12),
+
+                      Text(
+
+                        "Mulai percakapan dengan AI",
+
+                        style: TextStyle(
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+
+            else
+
+              Expanded(
+
+                child: ListView.builder(
+
+                  controller:
+                      scrollController,
+
+                  padding:
+                      const EdgeInsets.all(16),
+
+                  itemCount:
+
+                      chats.length +
+
+                          (isLoading ? 1 : 0),
+
+                  itemBuilder:
+                      (context, index) {
+
+                    if (isLoading &&
+                        index ==
+                            chats.length) {
+
+                      return Align(
+
+                        alignment:
+                            Alignment.centerLeft,
+
+                        child: Container(
+
+                          margin:
+                              const EdgeInsets.only(
+                            bottom: 10,
+                          ),
+
+                          padding:
+                              const EdgeInsets.all(
+                            12,
+                          ),
+
+                          decoration:
+                              BoxDecoration(
+
+                            color:
+                                Colors.grey.shade200,
+
+                            borderRadius:
+                                BorderRadius.circular(
+                              16,
+                            ),
+                          ),
+
+                          child:
+                              const SizedBox(
+
+                            width: 20,
+
+                            height: 20,
+
+                            child:
+                                CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    final chat =
+                        chats[index];
+
+                    final isUser =
+                        chat["role"] ==
+                            "user";
+
+                    return Align(
+
+                      alignment:
 
                           isUser
 
-                              ? Colors
-                                  .blue
+                              ? Alignment
+                                  .centerRight
 
-                              : Colors
-                                  .grey[300],
+                              : Alignment
+                                  .centerLeft,
 
-                      borderRadius:
-                          BorderRadius.circular(
-                        12,
+                      child: Container(
+
+                        constraints:
+                            const BoxConstraints(
+                          maxWidth: 300,
+                        ),
+
+                        margin:
+                            const EdgeInsets.only(
+                          bottom: 10,
+                        ),
+
+                        padding:
+                            const EdgeInsets.all(
+                          14,
+                        ),
+
+                        decoration:
+                            BoxDecoration(
+
+                          color:
+
+                              isUser
+
+                                  ? primaryColor
+
+                                  : Colors.grey
+                                      .shade200,
+
+                          borderRadius:
+                              BorderRadius.circular(
+                            18,
+                          ),
+                        ),
+
+                        child: Text(
+
+                          chat["text"] ?? "",
+
+                          style: TextStyle(
+
+                            color:
+
+                                isUser
+
+                                    ? Colors.white
+
+                                    : Colors.black87,
+
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+            // =====================
+            // INPUT AREA
+            // =====================
+
+            Container(
+
+              padding:
+                  const EdgeInsets.all(16),
+
+              decoration: BoxDecoration(
+
+                color: Colors.white,
+
+                boxShadow: [
+
+                  BoxShadow(
+
+                    color: Colors.black12,
+
+                    blurRadius: 10,
+
+                    offset:
+                        const Offset(0, -2),
+                  ),
+                ],
+              ),
+
+              child: Row(
+
+                children: [
+
+                  Expanded(
+
+                    child: TextField(
+
+                      controller:
+                          controller,
+
+                      textInputAction:
+                          TextInputAction.send,
+
+                      onSubmitted: (_) {
+
+                        if (!isLoading) {
+                          sendChat();
+                        }
+                      },
+
+                      decoration:
+                          InputDecoration(
+
+                        hintText:
+                            "Tanya AI...",
+
+                        filled: true,
+
+                        fillColor:
+                            Colors.grey.shade100,
+
+                        border:
+                            OutlineInputBorder(
+
+                          borderRadius:
+                              BorderRadius.circular(
+                            16,
+                          ),
+
+                          borderSide:
+                              BorderSide.none,
+                        ),
                       ),
                     ),
+                  ),
 
-                    child: Text(
+                  const SizedBox(width: 10),
 
-                      chat["text"]!,
+                  SizedBox(
 
-                      style: TextStyle(
+                    width: 52,
 
-                        color:
+                    height: 52,
 
-                            isUser
+                    child: ElevatedButton(
 
-                                ? Colors.white
+                      onPressed:
 
-                                : Colors.black,
+                          isLoading
+
+                              ? null
+
+                              : sendChat,
+
+                      style:
+                          ElevatedButton.styleFrom(
+
+                        shape:
+                            RoundedRectangleBorder(
+
+                          borderRadius:
+                              BorderRadius.circular(
+                            16,
+                          ),
+                        ),
+                      ),
+
+                      child: const Icon(
+                        Icons.send,
                       ),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-          ),
-
-          // =====================
-          // INPUT
-          // =====================
-
-          Padding(
-
-            padding:
-                const EdgeInsets.all(
-              10,
-            ),
-
-            child: Row(
-
-              children: [
-
-                Expanded(
-
-                  child: TextField(
-
-                    controller:
-                        controller,
-
-                    decoration:
-                        const InputDecoration(
-                      hintText:
-                          "Tanya AI...",
-                    ),
-                  ),
-                ),
-
-                IconButton(
-
-                  onPressed:
-
-                      isLoading
-                          ? null
-                          : sendChat,
-
-                  icon: const Icon(
-                    Icons.send,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

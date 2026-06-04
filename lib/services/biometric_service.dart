@@ -10,21 +10,50 @@ class BiometricService {
   // CHECK SUPPORT
   // =========================
 
+  // Future<bool>
+  //     isBiometricAvailable()
+  //     async {
+
+  //   final canCheck =
+  //       await auth
+  //           .canCheckBiometrics;
+
+  //   final isSupported =
+  //       await auth
+  //           .isDeviceSupported();
+
+  //   return canCheck &&
+  //       isSupported;
+  // }
+
   Future<bool>
-      isBiometricAvailable()
-      async {
+    isBiometricAvailable()
+    async {
 
-    final canCheck =
-        await auth
-            .canCheckBiometrics;
+  final canCheck =
+      await auth
+          .canCheckBiometrics;
 
-    final isSupported =
-        await auth
-            .isDeviceSupported();
+  final isSupported =
+      await auth
+          .isDeviceSupported();
 
-    return canCheck &&
-        isSupported;
-  }
+  final biometrics =
+      await auth
+          .getAvailableBiometrics();
+
+  print(
+      "canCheckBiometrics = $canCheck");
+
+  print(
+      "isDeviceSupported = $isSupported");
+
+  print(
+      "availableBiometrics = $biometrics");
+
+  return canCheck &&
+      isSupported;
+}
 
   // =========================
   // AUTHENTICATE
@@ -59,3 +88,32 @@ class BiometricService {
     }
   }
 }
+
+// Future<bool>
+//     isBiometricAvailable()
+//     async {
+
+//   final canCheck =
+//       await auth
+//           .canCheckBiometrics;
+
+//   final isSupported =
+//       await auth
+//           .isDeviceSupported();
+
+//   final biometrics =
+//       await auth
+//           .getAvailableBiometrics();
+
+//   print(
+//       "canCheckBiometrics = $canCheck");
+
+//   print(
+//       "isDeviceSupported = $isSupported");
+
+//   print(
+//       "availableBiometrics = $biometrics");
+
+//   return canCheck &&
+//       isSupported;
+// }

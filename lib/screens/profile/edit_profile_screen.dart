@@ -36,6 +36,8 @@ class _EditProfileScreenState
   late TextEditingController
       bioController;
 
+  bool isLoading = false;
+
   @override
   void initState() {
 
@@ -70,6 +72,10 @@ class _EditProfileScreenState
   async {
 
     try {
+
+      setState(() {
+        isLoading = true;
+      });
 
       await ProfileService()
           .updateProfile(
@@ -119,7 +125,43 @@ class _EditProfileScreenState
               Text(e.toString()),
         ),
       );
+
+    } finally {
+
+      if (mounted) {
+
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
+  }
+
+  InputDecoration inputDecoration(
+    String label,
+  ) {
+
+    return InputDecoration(
+
+      labelText: label,
+
+      filled: true,
+
+      fillColor:
+          Colors.grey.shade100,
+
+      border:
+          OutlineInputBorder(
+
+        borderRadius:
+            BorderRadius.circular(
+          16,
+        ),
+
+        borderSide:
+            BorderSide.none,
+      ),
+    );
   }
 
   @override
@@ -129,99 +171,277 @@ class _EditProfileScreenState
 
     return Scaffold(
 
-      appBar: AppBar(
-        title: const Text(
-          "Edit Profile",
-        ),
-      ),
+      body: Column(
 
-      body: SingleChildScrollView(
+        children: [
 
-        padding:
-            const EdgeInsets.all(
-          16,
-        ),
+          // =====================
+          // HEADER
+          // =====================
 
-        child: Column(
+          Container(
 
-          children: [
+            width: double.infinity,
 
-            TextField(
-              controller:
-                  fullNameController,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    "Nama Lengkap",
-              ),
+            padding:
+                const EdgeInsets.all(
+              20,
             ),
 
-            const SizedBox(
-              height: 16,
-            ),
+            decoration:
+                BoxDecoration(
 
-            TextField(
-              controller:
-                  phoneController,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    "Telepon",
-              ),
-            ),
+              color:
+                  Theme.of(context)
+                      .primaryColor,
 
-            const SizedBox(
-              height: 16,
-            ),
+              borderRadius:
+                  const BorderRadius.only(
 
-            TextField(
-              controller:
-                  addressController,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    "Alamat",
-              ),
-            ),
+                bottomLeft:
+                    Radius.circular(
+                  24,
+                ),
 
-            const SizedBox(
-              height: 16,
-            ),
-
-            TextField(
-              controller:
-                  bioController,
-              maxLines: 3,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    "Bio",
-              ),
-            ),
-
-            const SizedBox(
-              height: 30,
-            ),
-
-            SizedBox(
-
-              width:
-                  double.infinity,
-
-              child:
-                  ElevatedButton(
-
-                onPressed:
-                    saveProfile,
-
-                child:
-                    const Text(
-                  "Simpan",
+                bottomRight:
+                    Radius.circular(
+                  24,
                 ),
               ),
             ),
-          ],
-        ),
+
+            child: SafeArea(
+
+              bottom: false,
+
+              child: Row(
+
+                children: [
+
+                  IconButton(
+
+                    onPressed: () {
+
+                      Navigator.pop(
+                        context,
+                      );
+                    },
+
+                    icon:
+                        const Icon(
+
+                      Icons.arrow_back,
+
+                      color:
+                          Colors.white,
+                    ),
+                  ),
+
+                  const Expanded(
+
+                    child: Text(
+
+                      "Edit Profile",
+
+                      style:
+                          TextStyle(
+
+                        color:
+                            Colors.white,
+
+                        fontSize:
+                            26,
+
+                        fontWeight:
+                            FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Expanded(
+
+            child:
+                SingleChildScrollView(
+
+              padding:
+                  const EdgeInsets.all(
+                16,
+              ),
+
+              child: Column(
+
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+
+                children: [
+
+                  const Text(
+
+                    "Informasi Profil",
+
+                    style: TextStyle(
+
+                      fontSize: 18,
+
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 12,
+                  ),
+
+                  Card(
+
+                    elevation: 4,
+
+                    shape:
+                        RoundedRectangleBorder(
+
+                      borderRadius:
+                          BorderRadius.circular(
+                        20,
+                      ),
+                    ),
+
+                    child: Padding(
+
+                      padding:
+                          const EdgeInsets.all(
+                        16,
+                      ),
+
+                      child: Column(
+
+                        children: [
+
+                          TextField(
+
+                            controller:
+                                fullNameController,
+
+                            decoration:
+                                inputDecoration(
+                              "Nama Lengkap",
+                            ),
+                          ),
+
+                          const SizedBox(
+                            height: 16,
+                          ),
+
+                          TextField(
+
+                            controller:
+                                phoneController,
+
+                            keyboardType:
+                                TextInputType.phone,
+
+                            decoration:
+                                inputDecoration(
+                              "Telepon",
+                            ),
+                          ),
+
+                          const SizedBox(
+                            height: 16,
+                          ),
+
+                          TextField(
+
+                            controller:
+                                addressController,
+
+                            maxLines: 2,
+
+                            decoration:
+                                inputDecoration(
+                              "Alamat",
+                            ),
+                          ),
+
+                          const SizedBox(
+                            height: 16,
+                          ),
+
+                          TextField(
+
+                            controller:
+                                bioController,
+
+                            maxLines: 4,
+
+                            decoration:
+                                inputDecoration(
+                              "Bio",
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 24,
+                  ),
+
+                  SizedBox(
+
+                    width:
+                        double.infinity,
+
+                    height: 50,
+
+                    child:
+                        ElevatedButton.icon(
+
+                      onPressed:
+
+                          isLoading
+                              ? null
+                              : saveProfile,
+
+                      icon:
+                          isLoading
+
+                              ? const SizedBox(
+
+                                  width: 18,
+
+                                  height: 18,
+
+                                  child:
+                                      CircularProgressIndicator(
+                                    strokeWidth:
+                                        2,
+                                  ),
+                                )
+
+                              : const Icon(
+                                  Icons.save,
+                                ),
+
+                      label: Text(
+
+                        isLoading
+
+                            ? "Menyimpan..."
+
+                            : "Simpan Perubahan",
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
