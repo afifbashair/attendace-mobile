@@ -153,371 +153,491 @@
       );
     }
 
-    @override
-    Widget build(
-      BuildContext context,
-    ) {
+@override
+Widget build(
+  BuildContext context,
+) {
 
-      if (isLoading) {
+  if (isLoading) {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
 
-        return const Scaffold(
+  return Scaffold(
 
-          body: Center(
-            child:
-                CircularProgressIndicator(),
+    appBar: AppBar(
+      title: const Text(
+        "Profile",
+      ),
+    ),
+
+    body: SingleChildScrollView(
+
+      padding:
+          const EdgeInsets.all(16),
+
+      child: Column(
+
+        children: [
+
+          // =====================
+          // HEADER
+          // =====================
+
+          Container(
+
+            width: double.infinity,
+
+            padding:
+                const EdgeInsets.all(
+              20,
+            ),
+
+            decoration:
+                BoxDecoration(
+
+              color:
+                  Theme.of(context)
+                      .primaryColor,
+
+              borderRadius:
+                  BorderRadius.circular(
+                20,
+              ),
+            ),
+
+            child: Column(
+
+              children: [
+
+                GestureDetector(
+
+                  onTap: pickImage,
+
+                  child: CircleAvatar(
+
+                    radius: 55,
+
+                    backgroundImage:
+
+                        localProfileImage !=
+                                null
+
+                            ? FileImage(
+                                localProfileImage!,
+                              )
+
+                            : profile !=
+                                        null &&
+                                    profile!
+                                        .avatar
+                                        .isNotEmpty
+
+                                ? NetworkImage(
+                                    profile!
+                                        .avatar,
+                                  )
+
+                                : null,
+
+                    child:
+
+                        localProfileImage ==
+                                    null &&
+                                (profile ==
+                                        null ||
+                                    profile!
+                                        .avatar
+                                        .isEmpty)
+
+                            ? const Icon(
+                                Icons.person,
+                                size: 60,
+                                color:
+                                    Colors.white,
+                              )
+
+                            : null,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 12,
+                ),
+
+                Text(
+
+                  profile?.fullName ??
+                      "User",
+
+                  style:
+                      const TextStyle(
+
+                    color:
+                        Colors.white,
+
+                    fontSize: 22,
+
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 6,
+                ),
+
+                Text(
+
+                  profile?.email ?? "",
+
+                  style:
+                      const TextStyle(
+                    color:
+                        Colors.white70,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 8,
+                ),
+
+                const Text(
+
+                  "Tap foto untuk mengganti",
+
+                  style: TextStyle(
+                    color:
+                        Colors.white70,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
           ),
-        );
-      }
 
-      return Scaffold(
-
-        appBar: AppBar(
-          title: const Text(
-            "Profile",
-          ),
-        ),
-
-        body: SingleChildScrollView(
-
-          padding:
-              const EdgeInsets.all(
-            20,
+          const SizedBox(
+            height: 20,
           ),
 
-          child: Column(
+          // =====================
+          // PROFILE INFO
+          // =====================
 
-            children: [
+          Card(
 
-              // =====================
-              // AVATAR
-              // =====================
+            shape:
+                RoundedRectangleBorder(
 
-              GestureDetector(
-
-                onTap: pickImage,
-
-                child: CircleAvatar(
-
-                  radius: 60,
-
-                  backgroundImage:
-
-                      localProfileImage != null
-
-                          ? FileImage(
-                              localProfileImage!,
-                            )
-
-                          : profile != null &&
-                                  profile!
-                                      .avatar
-                                      .isNotEmpty
-
-                              ? NetworkImage(
-                                  profile!.avatar,
-                                )
-
-                              : null,
-
-                  child:
-
-                      localProfileImage == null &&
-                              (profile == null ||
-                                  profile!
-                                      .avatar
-                                      .isEmpty)
-
-                          ? const Icon(
-                              Icons.person,
-                              size: 60,
-                            )
-
-                          : null,
-                ),
+              borderRadius:
+                  BorderRadius.circular(
+                16,
               ),
+            ),
 
-              const SizedBox(
-                height: 8,
-              ),
+            child: Column(
 
-              const Text(
-                "Tap foto untuk mengganti",
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
+              children: [
 
-              const SizedBox(
-                height: 16,
-              ),
-
-              Text(
-
-                profile?.fullName ??
-                    "User",
-
-                style: const TextStyle(
-
-                  fontSize: 22,
-
-                  fontWeight:
-                      FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(
-                height: 15,
-              ),
-
-              Text(
-
-                profile?.email ?? "",
-
-                style: const TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
-
-              const SizedBox(
-                height: 30,
-              ),
-
-              // =====================
-              // PROFILE INFO
-              // =====================
-
-              Card(
-
-                child: ListTile(
+                ListTile(
 
                   leading:
                       const Icon(
                     Icons.phone,
                   ),
 
-                  title: const Text(
+                  title:
+                      const Text(
                     "Phone",
                   ),
 
-                  subtitle: Text(
+                  subtitle:
+                      Text(
                     profile?.phone ??
                         "-",
                   ),
                 ),
-              ),
 
-              Card(
+                const Divider(
+                  height: 1,
+                ),
 
-                child: ListTile(
+                ListTile(
 
                   leading:
                       const Icon(
                     Icons.location_on,
                   ),
 
-                  title: const Text(
+                  title:
+                      const Text(
                     "Address",
                   ),
 
-                  subtitle: Text(
+                  subtitle:
+                      Text(
                     profile?.address ??
                         "-",
                   ),
                 ),
-              ),
 
-              Card(
+                const Divider(
+                  height: 1,
+                ),
 
-                child: ListTile(
+                ListTile(
 
                   leading:
                       const Icon(
                     Icons.info,
                   ),
 
-                  title: const Text(
+                  title:
+                      const Text(
                     "Bio",
                   ),
 
-                  subtitle: Text(
+                  subtitle:
+                      Text(
                     profile?.bio ??
                         "-",
                   ),
                 ),
-              ),
-
-              SizedBox(
-
-                width: double.infinity,
-
-                child: ElevatedButton.icon(
-
-                  icon: const Icon(
-                    Icons.edit,
-                  ),
-
-                  label: const Text(
-                    "Edit Profile",
-                  ),
-
-                  onPressed: () async {
-
-                    await Navigator.push(
-
-                      context,
-
-                      MaterialPageRoute(
-
-                        builder:
-                            (_) =>
-                                EditProfileScreen(
-                          profile:
-                              profile!,
-                        ),
-                      ),
-                    );
-
-                    loadProfile();
-                  },
-                ),
-              ),
-
-              const SizedBox(
-                height: 20,
-              ),
-
-              // =====================
-              // TIMEZONE
-              // =====================
-
-              DropdownButtonFormField<String>(
-
-                value:
-                    selectedTimezone,
-
-                decoration:
-                    const InputDecoration(
-
-                  labelText:
-                      "Timezone",
-
-                  border:
-                      OutlineInputBorder(),
-                ),
-
-                items: [
-
-                  "WIB",
-
-                  "WITA",
-
-                  "WIT",
-
-                  "London",
-                ].map((e) {
-
-                  return DropdownMenuItem(
-
-                    value: e,
-
-                    child: Text(e),
-                  );
-                }).toList(),
-
-                onChanged: (value)
-                    async {
-
-                  if (value == null) {
-                    return;
-                  }
-
-                  setState(() {
-
-                    selectedTimezone =
-                        value;
-                  });
-
-                  await StorageHelper
-                      .saveTimezone(
-                    value,
-                  );
-                },
-              ),
-
-              const SizedBox(
-                height: 20,
-              ),
-
-              // =====================
-              // BIOMETRIC
-              // =====================
-
-              Card(
-
-                child: SwitchListTile(
-
-                  title: const Text(
-                    "Login Biometric",
-                  ),
-
-                  subtitle:
-                      const Text(
-                    "Aktifkan sidik jari / face unlock",
-                  ),
-
-                  value:
-                      biometricEnabled,
-
-                  onChanged:
-                      (value) async {
-
-                    await StorageHelper
-                        .saveBiometric(
-                      value,
-                    );
-
-                    setState(() {
-
-                      biometricEnabled =
-                          value;
-                    });
-                  },
-                ),
-              ),
-
-              const SizedBox(
-                height: 30,
-              ),
-
-              // =====================
-              // LOGOUT
-              // =====================
-
-              SizedBox(
-
-                width:
-                    double.infinity,
-
-                height: 50,
-
-                child:
-                    ElevatedButton.icon(
-
-                  icon: const Icon(
-                    Icons.logout,
-                  ),
-
-                  onPressed:
-                      logout,
-
-                  label: const Text(
-                    "Logout",
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    }
+
+          const SizedBox(
+            height: 16,
+          ),
+
+          // =====================
+          // EDIT PROFILE
+          // =====================
+
+          SizedBox(
+
+            width:
+                double.infinity,
+
+            height: 50,
+
+            child:
+                ElevatedButton.icon(
+
+              icon: const Icon(
+                Icons.edit,
+              ),
+
+              label: const Text(
+                "Edit Profile",
+              ),
+
+              onPressed:
+                  () async {
+
+                await Navigator.push(
+
+                  context,
+
+                  MaterialPageRoute(
+
+                    builder:
+                        (_) =>
+                            EditProfileScreen(
+                      profile:
+                          profile!,
+                    ),
+                  ),
+                );
+
+                loadProfile();
+              },
+            ),
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          // =====================
+          // SETTINGS
+          // =====================
+
+          Card(
+
+            shape:
+                RoundedRectangleBorder(
+
+              borderRadius:
+                  BorderRadius.circular(
+                16,
+              ),
+            ),
+
+            child: Padding(
+
+              padding:
+                  const EdgeInsets.all(
+                16,
+              ),
+
+              child: Column(
+
+                crossAxisAlignment:
+                    CrossAxisAlignment
+                        .start,
+
+                children: [
+
+                  const Text(
+
+                    "Pengaturan",
+
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 16,
+                  ),
+
+                  DropdownButtonFormField<
+                      String>(
+
+                    value:
+                        selectedTimezone,
+
+                    decoration:
+                        const InputDecoration(
+
+                      labelText:
+                          "Timezone",
+
+                      border:
+                          OutlineInputBorder(),
+                    ),
+
+                    items: [
+
+                      "WIB",
+
+                      "WITA",
+
+                      "WIT",
+
+                      "London",
+                    ].map((e) {
+
+                      return DropdownMenuItem(
+
+                        value: e,
+
+                        child:
+                            Text(e),
+                      );
+                    }).toList(),
+
+                    onChanged:
+                        (value) async {
+
+                      if (value ==
+                          null) return;
+
+                      setState(() {
+
+                        selectedTimezone =
+                            value;
+                      });
+
+                      await StorageHelper
+                          .saveTimezone(
+                        value,
+                      );
+                    },
+                  ),
+
+                  const SizedBox(
+                    height: 16,
+                  ),
+
+                  SwitchListTile(
+
+                    contentPadding:
+                        EdgeInsets.zero,
+
+                    title:
+                        const Text(
+                      "Login Biometric",
+                    ),
+
+                    subtitle:
+                        const Text(
+                      "Aktifkan sidik jari / face unlock",
+                    ),
+
+                    value:
+                        biometricEnabled,
+
+                    onChanged:
+                        (value) async {
+
+                      await StorageHelper
+                          .saveBiometric(
+                        value,
+                      );
+
+                      setState(() {
+
+                        biometricEnabled =
+                            value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(
+            height: 24,
+          ),
+
+          // =====================
+          // LOGOUT
+          // =====================
+
+          SizedBox(
+
+            width:
+                double.infinity,
+
+            height: 50,
+
+            child:
+                ElevatedButton.icon(
+
+              icon: const Icon(
+                Icons.logout,
+              ),
+
+              label: const Text(
+                "Logout",
+              ),
+
+              onPressed:
+                  logout,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
   }

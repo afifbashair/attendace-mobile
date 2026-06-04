@@ -226,16 +226,6 @@ class _PaymentScreenState
                     20,
                   ),
                 ),
-
-                child: const Text(
-
-                  "3 Jenis Pembayaran",
-
-                  style: TextStyle(
-                    color:
-                        Colors.white,
-                  ),
-                ),
               ),
             ],
           ),
